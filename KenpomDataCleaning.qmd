@@ -1,0 +1,735 @@
+---
+title: "Kenpom Data Cleaning"
+author: "Joey Coladipietro"
+format: docx
+editor: visual
+---
+
+```{r}
+library(dplyr)
+library(tidyverse)
+```
+
+# Pre-Tourney
+
+```{r, Pre-tourney}
+summary02_pt <- read_csv("summary02_pt.csv")
+summary02_pt <- summary02_pt |> 
+    rename("Season" = "season",
+           "AdjOE" = "ORtg",
+           "RankAdjOE" = "RankORtg",
+           "AdjDE" = "DRtg",
+           "RankAdjDE" = "RankDRtg",
+           "AdjEM" = "NetRtg",
+           "RankAdjEM" = "RankNetRtg")
+summary03_pt <- read_csv("summary03_pt.csv")
+summary04_pt <- read_csv("summary04_pt.csv")
+summary05_pt <- read_csv("summary05_pt.csv")
+summary06_pt <- read_csv("summary06_pt.csv")
+summary07_pt <- read_csv("summary07_pt.csv")
+summary08_pt <- read_csv("summary08_pt.csv")
+summary09_pt <- read_csv("summary09_pt.csv")
+summary10_pt <- read_csv("summary10_pt.csv")
+summary11_pt <- read_csv("summary11_pt.csv")
+summary12_pt <- read_csv("summary12_pt.csv")
+summary13_pt <- read_csv("summary13_pt.csv")
+summary14_pt <- read_csv("summary14_pt.csv")
+summary15_pt <- read_csv("summary15_pt.csv")
+summary16_pt <- read_csv("summary16_pt.csv")
+summary17_pt <- read_csv("summary17_pt.csv")
+summary18_pt <- read_csv("summary18_pt.csv")
+summary19_pt <- read_csv("summary19_pt.csv")
+summary20_pt <- read_csv("summary20.csv")
+summary21_pt <- read_csv("summary21_pt.csv")
+summary22_pt <- read_csv("summary22_pt.csv")
+summary23_pt <- read_csv("summary23_pt.csv")
+summary24_pt <- read_csv("summary24_pt.csv")
+summary25_pt <- read_csv("summary25_pt.csv")
+summary26_pt <- read_csv("summary26_pt.csv")
+
+
+summary_pt_data_list <- list(summary02_pt, summary03_pt, summary04_pt, summary05_pt,
+                     summary06_pt, summary07_pt, summary08_pt, summary09_pt, summary10_pt,
+                     summary11_pt, summary12_pt, summary13_pt, summary14_pt, summary15_pt,
+                     summary16_pt, summary17_pt, summary18_pt, summary19_pt, summary20_pt,
+                     summary21_pt, summary22_pt, summary23_pt, summary24_pt, summary25_pt, summary26_pt)
+
+summary_pt_data_list <- lapply(summary_pt_data_list, function(df) {
+    
+    # Convert seed to numeric if it exists
+    if ("seed" %in% names(df)) {
+        df$seed <- as.numeric(df$seed)
+    }
+    
+    # Rename columns to add PreTourney prefix except Season, TeamName, seed
+    names(df) <- sapply(names(df), function(nm) {
+        if (nm %in% c("Season", "TeamName", "seed")) {
+            nm
+        } else {
+            paste0("PreTourney", nm)
+        }
+    })
+    
+    df
+})
+
+# Combine all datasets
+summary_pt <- bind_rows(summary_pt_data_list)
+
+write_csv(summary_pt, "summary_pt.csv")
+saveRDS(summary_pt, "summary_pt.rds")
+
+summary_pt %>%
+    group_by(Season) %>%
+    summarise(
+        total_rows = n(),
+        non_na_seed = sum(!is.na(seed))
+    )
+
+```
+
+# Final
+
+```{r}
+summary02 <- read_csv("summary02.csv")
+summary03 <- read_csv("summary03.csv")
+summary04 <- read_csv("summary04.csv")
+summary05 <- read_csv("summary05.csv")
+summary06 <- read_csv("summary06.csv")
+summary07 <- read_csv("summary07.csv")
+summary08 <- read_csv("summary08.csv")
+summary09 <- read_csv("summary09.csv")
+summary10 <- read_csv("summary10.csv")
+summary11 <- read_csv("summary11.csv")
+summary12 <- read_csv("summary12.csv")
+summary13 <- read_csv("summary13.csv")
+summary14 <- read_csv("summary14.csv")
+summary15 <- read_csv("summary15.csv")
+summary16 <- read_csv("summary16.csv")
+summary17 <- read_csv("summary17.csv")
+summary18 <- read_csv("summary18.csv")
+summary19 <- read_csv("summary19.csv")
+summary20 <- read_csv("summary20.csv")
+summary21 <- read_csv("summary21.csv")
+summary22 <- read_csv("summary22.csv")
+summary23 <- read_csv("summary23.csv")
+summary24 <- read_csv("summary24.csv")
+summary25 <- read_csv("summary25.csv")
+summary26 <- read_csv("summary26.csv")
+
+summary_data_list <- list(summary02, summary03, summary04, summary05,
+                          summary06, summary07, summary08, summary09, summary10,
+                          summary11, summary12, summary13, summary14, summary15,
+                          summary16, summary17, summary18, summary19, summary20,
+                          summary21, summary22, summary23, summary24, summary25, summary26)
+
+summary <- bind_rows(summary_data_list)
+
+write_csv(summary, "summary.csv")
+saveRDS(summary, "summary.rds")
+```
+
+# Four Factors
+
+```{r, Four Factors}
+ffo02 <- read_csv("offense02.csv")
+ffd02 <- read_csv("defense02.csv")
+
+ffo03 <- read_csv("offense03.csv")
+ffd03 <- read_csv("defense03.csv")
+
+ffo04 <- read_csv("offense04.csv")
+ffd04 <- read_csv("defense04.csv")
+
+ffo05 <- read_csv("offense05.csv")
+ffd05 <- read_csv("defense05.csv")
+
+ffo06 <- read_csv("offense06.csv")
+ffd06 <- read_csv("defense06.csv")
+
+ffo07 <- read_csv("offense07.csv")
+ffd07 <- read_csv("defense07.csv")
+
+ffo08 <- read_csv("offense08.csv")
+ffd08 <- read_csv("defense08.csv")
+
+ffo09 <- read_csv("offense09.csv")
+ffd09 <- read_csv("defense09.csv")
+
+ffo10 <- read_csv("offense10.csv")
+ffd10 <- read_csv("defense10.csv")
+
+ffo11 <- read_csv("offense11.csv")
+ffd11 <- read_csv("defense11.csv")
+
+ffo12 <- read_csv("offense12.csv")
+ffd12 <- read_csv("defense12.csv")
+
+ffo13 <- read_csv("offense13.csv")
+ffd13 <- read_csv("defense13.csv")
+
+ffo14 <- read_csv("offense14.csv")
+ffd14 <- read_csv("defense14.csv")
+
+ffo15 <- read_csv("offense15.csv")
+ffd15 <- read_csv("defense15.csv")
+
+ffo16 <- read_csv("offense16.csv")
+ffd16 <- read_csv("defense16.csv")
+
+ffo17 <- read_csv("offense17.csv")
+ffd17 <- read_csv("defense17.csv")
+
+ffo18 <- read_csv("offense18.csv")
+ffd18 <- read_csv("defense18.csv")
+
+ffo19 <- read_csv("offense19.csv")
+ffd19 <- read_csv("defense19.csv")
+
+ffo20 <- read_csv("offense20.csv")
+ffd20 <- read_csv("defense20.csv")
+
+ffo21 <- read_csv("offense21.csv")
+ffd21 <- read_csv("defense21.csv")
+
+ffo22 <- read_csv("offense22.csv")
+ffd22 <- read_csv("defense22.csv")
+
+ffo23 <- read_csv("offense23.csv")
+ffd23 <- read_csv("defense23.csv")
+
+ffo24 <- read_csv("offense24.csv")
+ffd24 <- read_csv("defense24.csv")
+
+ffo25 <- read_csv("offense25.csv")
+ffd25 <- read_csv("defense25.csv")
+
+ffo26 <- read_csv("offense26.csv")
+ffd26 <- read_csv("defense26.csv")
+
+
+ffo_datasets <- paste0("ffo", sprintf("%02d", 2:16))
+for (ds in ffo_datasets) {
+    df <- get(ds)
+    df <- df |>
+        rename("eFGPct" = "eFG_Pct",
+               "RankeFGPct" = "RankeFG_Pct",
+               "TOPct" = "TO_Pct",
+               "RankTOPct" = "RankTO_Pct",
+               "ORPct" = "OR_Pct",
+               "RankORPct" = "RankOR_Pct",
+               "FTRate" = "FT_Rate",
+               "RankFTRate" = "RankFT_Rate")
+    assign(ds, df)
+}
+
+ffd_datasets <- paste0("ffd", sprintf("%02d", 2:16))
+for (ds in ffd_datasets) {
+    df <- get(ds)
+    df <- df |>
+        rename("eFGPct" = "eFG_Pct",
+               "RankeFGPct" = "RankeFG_Pct",
+               "TOPct" = "TO_Pct",
+               "RankTOPct" = "RankTO_Pct",
+               "ORPct" = "OR_Pct",
+               "RankORPct" = "RankOR_Pct",
+               "FTRate" = "FT_Rate",
+               "RankFTRate" = "RankFT_Rate")
+    assign(ds, df)
+}
+
+ffd_datasets2 <- paste0("ffd", sprintf("%02d", 2:26))
+for (ds in ffd_datasets2) {
+    df <- get(ds)
+    
+    new_names <- names(df)
+    
+    new_names <- sapply(new_names, function(nm) {
+        if (nm %in% c("Season", "TeamName")) {
+            nm
+        } else if (startsWith(nm, "Rank")) {
+            sub("Rank", "RankOpp", nm)
+        } else {
+            paste0("Opp", nm)
+        }
+    })
+    
+    names(df) <- new_names
+    assign(ds, df)
+}
+
+ffo_data_list <- list(ffo02, ffo03, ffo04, ffo05, ffo06,
+                      ffo07, ffo08, ffo09, ffo10, ffo11,
+                      ffo12, ffo13, ffo14, ffo15, ffo16,
+                      ffo17, ffo18, ffo19, ffo20, ffo21,
+                      ffo22, ffo23, ffo24, ffo25, ffo26)
+
+ffd_data_list <- list(ffd02, ffd03, ffd04, ffd05, ffd06,
+                      ffd07, ffd08, ffd09, ffd10, ffd11,
+                      ffd12, ffd13, ffd14, ffd15, ffd16,
+                      ffd17, ffd18, ffd19, ffd20, ffd21,
+                      ffd22, ffd23, ffd24, ffd25, ffd26)
+
+fourfactorsoffense <- bind_rows(ffo_data_list)
+fourfactorsdefense <- bind_rows(ffd_data_list)
+
+fourfactors <- fourfactorsoffense |> 
+    inner_join(fourfactorsdefense, by = c("TeamName", "Season"))
+
+write_csv(fourfactors, "fourfactors.csv")
+saveRDS(fourfactors, "fourfactors.rds")
+
+```
+
+# Team Points Distribution
+
+```{r}
+pointdist02 <- read_csv("pointdist02.csv")
+pointdist03 <- read_csv("pointdist03.csv")
+pointdist04 <- read_csv("pointdist04.csv")
+pointdist05 <- read_csv("pointdist05.csv")
+pointdist06 <- read_csv("pointdist06.csv")
+pointdist07 <- read_csv("pointdist07.csv")
+pointdist08 <- read_csv("pointdist08.csv")
+pointdist09 <- read_csv("pointdist09.csv")
+pointdist10 <- read_csv("pointdist10.csv")
+pointdist11 <- read_csv("pointdist11.csv")
+pointdist12 <- read_csv("pointdist12.csv")
+pointdist13 <- read_csv("pointdist13.csv")
+pointdist14 <- read_csv("pointdist14.csv")
+pointdist15 <- read_csv("pointdist15.csv")
+pointdist16 <- read_csv("pointdist16.csv")
+pointdist17 <- read_csv("pointdist17.csv")
+pointdist18 <- read_csv("pointdist18.csv")
+pointdist19 <- read_csv("pointdist19.csv")
+pointdist20 <- read_csv("pointdist20.csv")
+pointdist21 <- read_csv("pointdist21.csv")
+pointdist22 <- read_csv("pointdist22.csv")
+pointdist23 <- read_csv("pointdist23.csv")
+pointdist24 <- read_csv("pointdist24.csv")
+pointdist25 <- read_csv("pointdist25.csv")
+pointdist26 <- read_csv("pointdist26.csv")
+
+
+pointdist_data_list <- list(pointdist02, pointdist03, pointdist04, pointdist05,
+                            pointdist06, pointdist07, pointdist08, pointdist09, pointdist10,
+                            pointdist11, pointdist12, pointdist13, pointdist14, pointdist15,
+                            pointdist16, pointdist17, pointdist18, pointdist19, pointdist20,
+                            pointdist21, pointdist22, pointdist23, pointdist24, pointdist25, pointdist26)
+
+pointdist_data_list <- lapply(pointdist_data_list, function(df) {
+    df <- df |>
+        rename(
+            "FTPointPct"      = "Off_1",
+            "RankFTPointPct"  = "RankOff_1",
+            "2FGPointPct"     = "Off_2",
+            "Rank2FGPointPct" = "RankOff_2",
+            "3FGPointPct"     = "Off_3",
+            "Rank3FGPointPct" = "RankOff_3",
+            "OppFTPointPct"      = "Def_1",
+            "OppRankFTPointPct"  = "RankDef_1",
+            "Opp2FGPointPct"     = "Def_2",
+            "OppRank2FGPointPct" = "RankDef_2",
+            "Opp3FGPointPct"     = "Def_3",
+            "OppRank3FGPointPct" = "RankDef_3"
+        )
+    df
+})
+
+pointdist <- bind_rows(pointdist_data_list)
+
+write_csv(pointdist, "pointdist.csv")
+saveRDS(pointdist, "pointdist.rds")
+```
+
+# Height/Experience
+
+```{r}
+height07 <- read_csv("height07.csv")
+height08 <- read_csv("height08.csv")
+height09 <- read_csv("height09.csv")
+height10 <- read_csv("height10.csv")
+height11 <- read_csv("height11.csv")
+height12 <- read_csv("height12.csv")
+height13 <- read_csv("height13.csv")
+height14 <- read_csv("height14.csv")
+height15 <- read_csv("height15.csv")
+height16 <- read_csv("height16.csv")
+height17 <- read_csv("height17.csv")
+height18 <- read_csv("height18.csv")
+height19 <- read_csv("height19.csv")
+height20 <- read_csv("height20.csv")
+height21 <- read_csv("height21.csv")
+height22 <- read_csv("height22.csv")
+height23 <- read_csv("height23.csv")
+height24 <- read_csv("height24.csv")
+height25 <- read_csv("height25.csv")
+height26 <- read_csv("height26.csv")
+
+
+height_data_list <- list(height07, height08, height09, height10,
+                         height11, height12, height13, height14, height15,
+                         height16, height17, height18, height19, height20,
+                         height21, height22, height23, height24, height25, height26)
+
+height_data_list <- lapply(height_data_list, function(df) {
+    df$TeamName <- ifelse(df$TeamName == "N.C. State", "North Carolina St.", df$TeamName)
+    df
+})
+
+size_exp_bench <- bind_rows(height_data_list) |> 
+    select(TeamName, Season, Size, SizeRank, Exp, ExpRank, Bench, BenchRank)
+
+write_csv(size_exp_bench, "size_exp_bench.csv")
+saveRDS(size_exp_bench, "size_exp_bench.rds")
+```
+
+# Miscellaneous
+
+```{r, Miscellaneous}
+misc02 <- read_csv("misc02.csv")
+misc03 <- read_csv("misc03.csv")
+misc04 <- read_csv("misc04.csv")
+misc05 <- read_csv("misc05.csv")
+misc06 <- read_csv("misc06.csv")
+misc07 <- read_csv("misc07.csv")
+misc08 <- read_csv("misc08.csv")
+misc09 <- read_csv("misc09.csv")
+misc10 <- read_csv("misc10.csv")
+misc11 <- read_csv("misc11.csv")
+misc12 <- read_csv("misc12.csv")
+misc13 <- read_csv("misc13.csv")
+misc14 <- read_csv("misc14.csv")
+misc15 <- read_csv("misc15.csv")
+misc16 <- read_csv("misc16.csv")
+misc17 <- read_csv("misc17.csv")
+misc18 <- read_csv("misc18.csv")
+misc19 <- read_csv("misc19.csv")
+misc20 <- read_csv("misc20.csv")
+misc21 <- read_csv("misc21.csv")
+misc22 <- read_csv("misc22.csv")
+misc23 <- read_csv("misc23.csv")
+misc24 <- read_csv("misc24.csv")
+misc25 <- read_csv("misc25.csv")
+misc26 <- read_csv("misc26.csv")
+
+
+misc_datasets <- paste0("misc", sprintf("%02d", 2:16))
+for (ds in misc_datasets) {
+    df <- get(ds)
+    df <- df |>
+        rename("DFP" = "DefensiveFingerprint",
+               "FG3Rate" = "F3GRate",
+               "RankFG3Rate" = "RankF3GRate",
+               "OppFG3Rate" = "OppF3GRate",
+               "RankOppFG3Rate" = "RankOppF3GRate")
+    assign(ds, df)
+}
+
+misc_data_list <- list(misc02, misc03, misc04, misc05,
+                       misc06, misc07, misc08, misc09, misc10,
+                       misc11, misc12, misc13, misc14, misc15,
+                       misc16, misc17, misc18, misc19, misc20,
+                       misc21, misc22, misc23, misc24, misc25, misc26)
+
+misc_data_list <- lapply(misc_data_list, function(df) {
+    if ("DFP" %in% names(df)) {                 # only if the column exists
+        df$DFP <- as.numeric(df$DFP)             # convert to numeric
+    }
+    df
+})
+
+
+misc <- bind_rows(misc_data_list)
+
+write_csv(misc, "misc.csv")
+saveRDS(misc, "misc.rds")
+```
+
+# Final Combine
+
+```{r}
+fix_team_names <- function(df) {
+    df |> 
+        mutate(TeamName = case_when(
+            TeamName %in% c("N.C. State") ~ "North Carolina St.",
+            TeamName %in% c("Cal St. Northridge") ~ "CSUN",
+            TeamName %in% c("College of Charleston") ~ "Charleston",
+            TeamName %in% c("Arkansas Little Rock") ~ "Little Rock",
+            TeamName %in% c("LIU Brooklyn") ~ "LIU",
+            TeamName %in% c("SIU Edwardsville") ~ "SIUE",
+            TeamName %in% c("Utah Valley St.") ~ "Utah Valley",
+            TeamName %in% c("Detroit") ~ "Detroit Mercy",
+            TeamName %in% c("IPFW") ~ "Purdue Fort Wayne",
+            TeamName %in% c("Fort Wayne") ~ "Purdue Fort Wayne",
+            TeamName %in% c("Texas Pan American") ~ "UT Rio Grande Valley",
+            TeamName %in% c("Texas A&M Corpus Chris") ~ "Texas A&M Corpus Christi",
+            TeamName %in% c("Nicholls St.") ~ "Nicholls",
+            TeamName %in% c("IUPUI") ~ "IU Indy",
+            TeamName %in% c("UMKC") ~ "Kansas City",
+            TeamName %in% c("Louisiana Lafayette") ~ "Louisiana",
+            TeamName %in% c("St. Francis PA") ~ "St. Francis",
+            TeamName %in% c("Troy St.") ~ "Troy",
+            TeamName %in% c("Southwest Texas St.") ~ "Texas St.",
+            TeamName %in% c("Southwest Missouri St.") ~ "Missouri St.",
+            TRUE ~ TeamName
+        ))
+}
+
+# Apply to all six datasets
+summary_pt <- fix_team_names(summary_pt)
+summary    <- fix_team_names(summary)
+fourfactors <- fix_team_names(fourfactors)
+pointdist   <- fix_team_names(pointdist)
+size_exp_bench <- fix_team_names(size_exp_bench)
+misc <- fix_team_names(misc)
+
+all_data <- list(
+  summary_pt,
+  summary,
+  fourfactors,
+  pointdist,
+  size_exp_bench,
+  misc
+)
+# Combine everything with full_join by Team and Season
+kenpom0 <- reduce(all_data, function(x, y) {
+  full_join(x, y, by = c("TeamName", "Season"))
+})
+
+schools_to_remove <- c(
+    "Bethune Cookman", "Brown", "Columbia", "Cornell",
+    "Dartmouth", "Harvard", "Maryland Eastern Shore",
+    "Penn", "Princeton", "Yale"
+)
+
+kenpom <- kenpom0 |> 
+    select(-NSTRate, -RankNSTRate, -OppNSTRate, -RankOppNSTRate, -DFP) |> 
+    filter(!(Season == 2021 & TeamName %in% schools_to_remove))
+
+kenpom_norank <- kenpom |>
+  select(-contains("Rank"))
+
+write_csv(kenpom, "kenpom.csv")
+saveRDS(kenpom, "kenpom.rds")
+write_csv(kenpom_norank, "kenpom_norank.csv")
+saveRDS(kenpom_norank, "kenpom_norank.rds")
+```
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(readr)
+
+kenpom <- read_csv("kenpom.csv", show_col_types = FALSE)
+
+school_logos <- read_excel("School_Logos.xlsx") |>
+    select(`Common Name`, mascot, abbreviation, logo)|>
+    filter(abbreviation != "NEU")
+
+clean_key <- function(x) {
+  x |>
+    str_replace_all("&", "and") |>
+    str_replace_all("\\.", "") |>
+    str_replace_all("^St\\s+", "Saint ") |>
+    str_replace_all("\\bSt\\b", "State") |>
+    str_replace_all("-", " ") |>
+    str_squish() |>
+    str_to_lower()
+}
+
+manual_aliases <- tribble(
+    ~`Common Name`, ~TeamName,
+    
+    "Arkansas-Little Rock", "Little Rock",
+    "California Baptist", "Cal Baptist",
+    "Bakersfield", "Cal St. Bakersfield",
+    "Cal State Northridge", "CSUN",
+    "Centenary (LA)", "Centenary",
+    "Coppin", "Coppin St.",
+    "Detroit Mercy", "Detroit",
+    "Hawai'i", "Hawaii",
+    "Wright State University", "Wright St.",
+    "Florida International", "FIU",
+    "Grambling", "Grambling St.",
+    "UC Long Beach", "Long Beach St.",
+    "Miami (OH)", "Miami OH",
+    "Miami", "Miami FL",
+    "Middle Tennessee", "Middle Tennessee St.",
+    "New Jersey Institute of Technology", "NJIT",
+    "NC State", "North Carolina St.",
+    "Pennslyvania", "Penn",
+    "The Ohio State", "Ohio St.",
+    "Ole Miss", "Mississippi",
+    
+)
+
+logo_auto <- school_logos |>
+  mutate(
+    TeamName = `Common Name`,
+    join_key = clean_key(`Common Name`)
+  )
+
+kenpom_keys <- kenpom |>
+  distinct(TeamName) |>
+  mutate(join_key = clean_key(TeamName))
+
+auto_matches <- logo_auto |>
+  inner_join(kenpom_keys, by = "join_key", suffix = c("_logo", "")) |>
+  select(-TeamName_logo, -join_key)
+
+manual_matches <- school_logos |>
+  inner_join(manual_aliases, by = "Common Name")
+
+logos_for_join <- bind_rows(auto_matches, manual_matches) |>
+  distinct(TeamName, .keep_all = TRUE)
+
+merged_data <- kenpom |>
+  left_join(logos_for_join, by = "TeamName")
+
+unmatched <- merged_data |>
+  filter(is.na(logo)) |>
+  distinct(TeamName) |>
+  arrange(TeamName)
+
+
+
+
+```
+
+```{r}
+merged_data <- merged_data |>
+  mutate(
+    logo = case_when(
+      TeamName == "American" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/44.png",
+      TeamName == "Bellarmine" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/91.png",
+      TeamName == "Belmont" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2057.png",
+      TeamName == "Binghamton" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2066.png",
+      TeamName == "Bradley" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/71.png",
+      TeamName == "CSUN" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2463.png",
+      TeamName == "Cal Baptist" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2856.png",
+      TeamName == "Cal St. Bakersfield" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2934.png",
+      TeamName == "Cal St. Fullerton" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2239.png",
+      TeamName == "Canisius" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2099.png",
+      TeamName == "Centenary" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2113.png",
+      TeamName == "Charleston" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/232.png",
+      TeamName == "Chicago St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2130.png",
+      TeamName == "Cleveland St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/325.png",
+      TeamName == "Coppin St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2154.png",
+      TeamName == "Creighton" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/156.png",
+      TeamName == "DePaul" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/305.png",
+      TeamName == "Detroit Mercy" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2174.png",
+      TeamName == "Drexel" ~ "https://a.espncdn.com/guid/2430510b-abc3-6966-9f19-c788d90c1e74/logos/primary_logo_on_black_color.png",
+      TeamName == "East Texas A&M" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2837.png",
+      TeamName == "Evansville" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/339.png",
+      TeamName == "Fairfield" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2217.png",
+      TeamName == "Fairleigh Dickinson" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/161.png",
+      TeamName == "Florida Gulf Coast" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/526.png",
+      TeamName == "George Washington" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/45.png",
+      TeamName == "Gonzaga" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2250.png",
+      TeamName == "Grand Canyon" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2253.png",
+      TeamName == "Green Bay" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2739.png",
+      TeamName == "Hartford" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/5723.png",
+      TeamName == "High Point" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2272.png",
+      TeamName == "Houston Christian" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2277.png",
+      TeamName == "IU Indy" ~ "https://a.espncdn.com/guid/cd79eb88-d35c-ec28-5dd7-99f775e35b7c/logos/primary_logo_on_primary_color.png",
+      TeamName == "Illinois Chicago" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/82.png",
+      TeamName == "Iona" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/314.png",
+      TeamName == "Kansas City" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/140.png",
+      TeamName == "LIU" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/112358.png",
+      TeamName == "La Salle" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2325.png",
+      TeamName == "Le Moyne" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2330.png",
+      TeamName == "Lipscomb" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/288.png",
+      TeamName == "Little Rock" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2031.png",
+      TeamName == "Longwood" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2344.png",
+      TeamName == "Louisiana" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/309.png",
+      TeamName == "Loyola Chicago" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2350.png",
+      TeamName == "Loyola MD" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2352.png",
+      TeamName == "Loyola Marymount" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2351.png",
+      TeamName == "Manhattan" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2363.png",
+      TeamName == "Marquette" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/269.png",
+      TeamName == "Maryland Eastern Shore" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2379.png",
+      TeamName == "Massachusetts" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/113.png",
+      TeamName == "McNeese St." ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2377.png",
+      TeamName == "Milwaukee" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/270.png",
+      TeamName == "Morris Brown" ~ "https://pcl.gg/cdn/shop/files/DIGITAL_Morris_Brown_Logo_3_-_Levoski_Morris_Brown_1.png?v=1724267373&width=1500",
+      TeamName == "Mount St. Mary's" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/116.png",
+      TeamName == "NJIT" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2885.png",
+      TeamName == "New Orleans" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2443.png",
+      TeamName == "Niagara" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/315.png",
+      TeamName == "Nicholls" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2447.png",
+      TeamName == "North Florida" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2454.png",
+      TeamName == "Northern Kentucky" ~ "https://a.espncdn.com/guid/8dbdcd89-34af-6328-0789-197eb0ad21e8/logos/primary_logo_on_black_color.png",
+      TeamName == "Oakland" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2473.png",
+      TeamName == "Oral Roberts" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/198.png",
+      TeamName == "Pacific" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/279.png",
+      TeamName == "Pepperdine" ~ "https://a.espncdn.com/guid/4fbccf32-bcf8-504d-5fbc-c9d2ffc5e8d3/logos/primary_logo_on_white_color.png",
+      TeamName == "Portland" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2501.png",
+      TeamName == "Prairie View A&M" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2504.png",
+      TeamName == "Presbyterian" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2506.png",
+      TeamName == "Purdue Fort Wayne" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2870.png",
+      TeamName == "Queens" ~ "https://a.espncdn.com/guid/10eb4a96-fa7c-3c91-b51c-2e4d961e80af/logos/primary_logo_on_white_color.png",
+      TeamName == "Radford" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2515.png",
+      TeamName == "Rider" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2520.png",
+      TeamName == "SIUE" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/2565.png",
+      TeamName == "Saint Francis" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2598.png",
+      TeamName == "Saint Joseph's" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2603.png",
+      TeamName == "Saint Louis" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/139.png",
+      TeamName == "Saint Mary's" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2608.png",
+      TeamName == "San Diego" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/301.png",
+      TeamName == "San Francisco" ~ "https://a.espncdn.com/guid/e71c1a05-331b-a2ba-05b1-bb4ad539ddbd/logos/primary_logo_on_white_color.png",
+      TeamName == "Santa Clara" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2541.png",
+      TeamName == "Seattle" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2547.png",
+      TeamName == "Seton Hall" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2550.png",
+      TeamName == "Siena" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2561.png",
+      TeamName == "Southeast Missouri" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2546.png",
+      TeamName == "Southern Indiana" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/88.png",
+      TeamName == "Southern Miss" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2572.png",
+      TeamName == "Missouri St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2623.png",
+      TeamName == "Texas St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/326.png",
+      TeamName == "St. Bonaventure" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/179.png",
+      TeamName == "St. Francis NY" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2597.png",
+      TeamName == "St. Francis" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2598.png",
+      TeamName == "St. John's" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2599.png",
+      TeamName == "St. Thomas" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2900.png",
+      TeamName == "Tennessee Martin" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2630.png",
+      TeamName == "Texas A&M Corpus Christi" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/357.png",
+      TeamName == "Troy St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2653.png",
+      TeamName == "UC Irvine" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/300.png",
+      TeamName == "UC Riverside" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/27.png",
+      TeamName == "UC San Diego" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/28.png",
+      TeamName == "UC Santa Barbara" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2540.png",
+      TeamName == "UMBC" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2378.png",
+      TeamName == "UNC Asheville" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2427.png",
+      TeamName == "UNC Greensboro" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2430.png",
+      TeamName == "UNC Wilmington" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/350.png",
+      TeamName == "USC Upstate" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2908.png",
+      TeamName == "UT Arlington" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/250.png",
+      TeamName == "UT Rio Grande Valley" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/292.png",
+      TeamName == "UTSA" ~ "https://a.espncdn.com/guid/fdd2eedf-0df3-7dcb-0dc4-e94184211a39/logos/primary_logo_on_white_color.png",
+      TeamName == "Utah Tech" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/3101.png",
+      TeamName == "Utah Valley" ~ "https://a.espncdn.com/i/teamlogos/ncaa/500/3084.png",
+      TeamName == "VCU" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2670.png",
+      TeamName == "Wichita St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2724.png",
+      TeamName == "Winston Salem St." ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2736.png",
+      TeamName == "Winthrop" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2737.png",
+      TeamName == "Xavier" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/2752.png",
+      TeamName == "Penn" ~ "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/219.png",
+      TRUE ~ logo
+    )
+  )
+```
+
+```{r}
+merged_data |>
+  filter(is.na(logo) | logo == "") |>
+  distinct(TeamName) |>
+  arrange(TeamName) |>
+  print(n = Inf)
+
+merged_data |> 
+    select(-`Common Name`, -mascot, -abbreviation)
+
+write_csv(merged_data, "kenpom2.csv")
+write_rds(merged_data, "kenpom2.rds")
+```
